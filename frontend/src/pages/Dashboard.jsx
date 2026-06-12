@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getLatestPlan } from "../api/studyplanApi";
 import { getProgress } from "../api/progressApi";
+import { getSubjects, createSubject } from "../api/subjectApi";
 import axios from "axios";
 
 import "./dashboard.css";
@@ -8,7 +9,9 @@ import "./dashboard.css";
 function Dashboard() {
 
   const userId = "698579cbefbf271b6d5933d0";
-
+const [subjects, setSubjects] = useState([]);
+const [subjectName, setSubjectName] = useState("");
+const [difficulty, setDifficulty] = useState("Medium");
   const [loading, setLoading] = useState(false);
   const [plan, setPlan] = useState(null);
   const [progress, setProgress] = useState(null);
@@ -16,6 +19,10 @@ function Dashboard() {
   useEffect(() => {
 // console.log("PLAN DATA:", plan);
 //     console.log("RENDERING DASHBOARD");
+
+getSubjects()
+  .then(res => setSubjects(res.data))
+  .catch(err => console.error(err));
 
    getLatestPlan(userId)
   .then(async (res) => {
@@ -94,6 +101,27 @@ setTimeout(() => {
     }
   };
 
+  const handleCreateSubject = async () => {
+  try {
+    const res = await createSubject({
+  userId,
+  subjectName,
+  difficulty: "Medium",
+  examDate: "2026-12-15"
+});
+
+setSubjects([...subjects, res.data]);
+
+setSubjectName("");
+
+alert("Subject Created");
+
+  } catch (err) {
+    console.error(err);
+  }
+};
+ 
+  console.log("SUBJECTS:", subjects);
   return (
 
 
@@ -125,6 +153,26 @@ setTimeout(() => {
             Replan
           </button>
         </div>
+
+        <div className="card">
+  <h2>Subjects</h2>
+  <input
+  type="text"
+  placeholder="Subject Name"
+  value={subjectName}
+  onChange={(e) => setSubjectName(e.target.value)}
+/>
+
+<button onClick={handleCreateSubject}>
+  Create Subject
+</button>
+
+  {subjects.map((subject) => (
+    <div key={subject._id}>
+      {subject.subjectName} - {subject.difficulty}
+    </div>
+  ))}
+</div>
 
         {/* CARDS */}
         <div className="grid">
