@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { getSubjects } from "../api/subjectApi";
+import Card from "../components/Card";
 import axios from "axios";
 
 function Subjects() {
@@ -7,10 +9,9 @@ function Subjects() {
 
   useEffect(() => {
 
-    axios
-      .get("http://localhost:8000/subjects/698579cbefbf271b6d5933d0")
-      .then(res => setSubjects(res.data))
-      .catch(err => console.log(err));
+   getSubjects()
+  .then(res => setSubjects(res.data))
+  .catch(err => console.error(err));
 
   }, []);
 
@@ -22,19 +23,11 @@ function Subjects() {
 
       {subjects.map(s => (
 
-        <div
-          key={s._id}
-          style={{
-            border: "1px solid gray",
-            padding: 10,
-            marginBottom: 10,
-            borderRadius: 6
-          }}
-        >
+        <Card key={s._id}>
           <b>{s.subjectName}</b> <br />
           Difficulty: {s.difficulty} <br />
           Exam: {s.examDate}
-        </div>
+        </Card>
 
       ))}
 

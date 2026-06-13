@@ -1,57 +1,67 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+
+import {
+  getTasksByUser,
+  createTask,
+  markTaskComplete
+} from "../api/taskApi";
+
+import { getSubjects } from "../api/subjectApi";
 
 function Tasks() {
 
+  const userId = "698579cbefbf271b6d5933d0";
+
   const [tasks, setTasks] = useState([]);
+  const [subjects, setSubjects] = useState([]);
 
-  const loadTasks = () => {
+  const [topic, setTopic] = useState("");
+  const [selectedSubject, setSelectedSubject] = useState("");
+  const [deadline, setDeadline] = useState("");
+  const [estimatedHours, setEstimatedHours] = useState("");
 
-    axios
-      .get("http://localhost:8000/tasks/698579cbefbf271b6d5933d0")
+  useEffect(() => {
+
+    getSubjects()
+      .then(res => setSubjects(res.data))
+      .catch(err => console.log(err));
+
+    getTasksByUser(userId)
       .then(res => setTasks(res.data))
       .catch(err => console.log(err));
 
-  };
-
-  useEffect(() => {
-    loadTasks();
   }, []);
 
 
-  const sendLog = (taskId, action) => {
+  const handleCreateTask = async () => {
 
-    axios.post(
-      "http://localhost:8000/activitylog",
-      {
-        taskId: taskId,
-        action: action
-      }
-    )
-    .then(() => {
-      alert("Logged");
-    })
-    .catch(err => console.log(err));
+    try {
+
+      const res = await createTask({
+
+        subjectId: selectedSubject,
+        topic,
+        deadline,
+        estimatedHours
+
+      });
+
+      setTasks([...tasks, res.data]);
+
+      setTopic("");
+      setSelectedSubject("");
+      setDeadline("");
+      setEstimatedHours("");
+
+      alert("Task Created");
+
+    } catch (err) {
+
+      console.log(err);
+
+    }
 
   };
-
-
-  const updateTask = async (taskId, action) => {
-
-  try {
-
-    await axios.post("http://localhost:8000/activitylog", {
-      taskId: taskId,
-      action: action
-    });
-
-    alert(action + " logged");
-
-  } catch (err) {
-    console.log(err);
-  }
-
-};
 
 
   return (
@@ -60,38 +70,156 @@ function Tasks() {
 
       <h2>Tasks</h2>
 
-      {tasks.map(t => (
+      <div
+        style={{
+          border: "1px solid #ddd",
+          padding: 20,
+          borderRadius: 10,
+          marginBottom: 30
+        }}
+      >
 
-        <div
-          key={t._id}
-          style={{
-            border: "1px solid gray",
-            padding: 10,
-            marginBottom: 10,
-            borderRadius: 6
-          }}
+        <h3>Create Task</h3>
+
+        <input
+          type="text"
+          placeholder="Topic"
+          value={topic}
+          onChange={(e) => setTopic(e.target.value)}
+        />
+
+        <br /><br />
+
+        <select
+          value={selectedSubject}
+          onChange={(e) => setSelectedSubject(e.target.value)}
         >
 
-          <b>{t.topic}</b> <br />
+          <option value="">
+            Select Subject
+          </option>
 
-          Hours: {t.estimatedHours} <br />
+          {subjects.map(subject => (
 
-          Status: {t.status} <br />
+            <option
+              key={subject._id}
+              value={subject._id}
+            >
 
-          Deadline: {t.deadline} <br /><br />
+              {subject.subjectName}
+
+            </option>
+
+          ))}
+
+        </select>
+
+        <br /><br />
+
+        <input
+          type="date"
+          value={deadline}
+          onChange={(e) => setDeadline(e.target.value)}
+        />
+
+        <br /><br />
+
+        <input
+          type="number"
+          placeholder="Estimated Hours"
+          value={estimatedHours}
+          onChange={(e) => setEstimatedHours(e.target.value)}
+        />
+
+        <br /><br />
+
+        <button onClick={handleCreateTask}>
+          Create Task
+        </button>
+
+      </div>
 
 
-          <button onClick={() => updateTask(t._id, "completed")}>
-  Complete
-</button>
+      <h3>All Tasks</h3>
 
-<button onClick={() => updateTask(t._id, "missed")}>
-  Missed
-</button>
+      {
 
-        </div>
+        tasks.map(task => (
 
-      ))}
+          <div
+
+            key={task._id}
+
+            style={{
+
+              border: "1px solid #ddd",
+              padding: 15,
+              borderRadius: 10,
+              marginBottom: 15
+
+            }}
+
+          >
+
+            <input
+
+              type="checkbox"
+
+              onChange={async (e) => {
+
+                if (e.target.checked) {
+
+                  await markTaskComplete(task._id);
+
+                  alert("Task Completed");
+
+                }
+
+              }}
+
+            />
+
+            {" "}
+
+            <b>{task.topic}</b>
+
+            <br />
+
+            Subject:
+
+            {" "}
+
+            {task.subjectId?.subjectName}
+
+            <br />
+
+            Deadline:
+
+            {" "}
+
+            {task.deadline?.substring(0,10)}
+
+            <br />
+
+            Hours:
+
+            {" "}
+
+            {task.estimatedHours}
+
+            <br />
+
+            Status:
+
+            {" "}
+
+            {task.status}
+
+          </div>
+
+        ))
+
+      }
 
     </div>
 
