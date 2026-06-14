@@ -1,7 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Tasks from "./pages/Tasks";
-import Navbar from "./components/Navbar";
-import Dashboard from "./pages/Dashboard";
+import AppLayout from "./layouts/AppLayout";import Dashboard from "./pages/Dashboard";
 import Subjects from "./pages/Subjects";
 import Progress from "./pages/Progress";
 
@@ -9,14 +8,77 @@ function App() {
   return (
     <BrowserRouter>
 
-      <Navbar />
 
-      <Routes>
-        <Route path="/" element={<Dashboard />} />
-         <Route path="/subjects" element={<Subjects />} />
-         <Route path="/tasks" element={<Tasks />} />
-<Route path="/progress" element={<Progress />} />
-      </Routes>
+     <Routes>
+
+  <Route
+
+    path="/"
+
+    element={
+
+      <AppLayout>
+
+        <Dashboard />
+
+      </AppLayout>
+
+    }
+
+  />
+
+
+  <Route
+
+    path="/subjects"
+
+    element={
+
+      <AppLayout>
+
+        <Subjects />
+
+      </AppLayout>
+
+    }
+
+  />
+
+
+  <Route
+
+    path="/tasks"
+
+    element={
+
+      <AppLayout>
+
+        <Tasks />
+
+      </AppLayout>
+
+    }
+
+  />
+
+
+  <Route
+
+    path="/progress"
+
+    element={
+
+      <AppLayout>
+
+        <Progress />
+
+      </AppLayout>
+
+    }
+
+  />
+
+</Routes>
 
     </BrowserRouter>
   );

@@ -1,467 +1,242 @@
-import { useEffect, useState } from "react";
+import {useEffect,useState} from "react";
 import axios from "axios";
 
-import { getLatestPlan } from "../api/studyplanApi";
-import { getProgress } from "../api/progressApi";
+import {getLatestPlan} from "../api/studyplanApi";
+import {getProgress} from "../api/progressApi";
 
-import StatCard from "../components/StatCard";
+import Hero from "../components/Hero";
+import LatestPlanCard from "../components/LatestPlanCard";
+import TaskList from "../components/TaskList";
 
 import "./dashboard.css";
 
-function Dashboard() {
+function Dashboard(){
 
-  const userId = "698579cbefbf271b6d5933d0";
+const userId="698579cbefbf271b6d5933d0";
 
-  const [loading, setLoading] = useState(false);
+const[loading,setLoading]=useState(false);
+const[plan,setPlan]=useState(null);
+const[progress,setProgress]=useState(null);
 
-  const [plan, setPlan] = useState(null);
+useEffect(()=>{
 
-  const [progress, setProgress] = useState(null);
+loadDashboard();
 
+},[]);
 
+const loadDashboard=async()=>{
 
-  useEffect(() => {
+try{
 
-    getLatestPlan(userId)
+const planRes=await getLatestPlan(userId);
 
-      .then(async (res) => {
+if(planRes.data&&planRes.data.tasks?.length>0){
 
-        if (res.data && res.data.tasks?.length > 0) {
+setPlan(planRes.data);
 
-          setPlan(res.data);
+}
 
-        }
+else{
 
-        else {
+await axios.post(
 
-          await axios.post(
+`http://localhost:5000/api/study-plans/generate-plan/${userId}`
 
-            `http://localhost:5000/api/study-plans/generate-plan/${userId}`
+);
 
-          );
+const newRes=await axios.get(
 
-          const newRes = await axios.get(
+`http://localhost:5000/api/study-plans/latest/${userId}`
 
-            `http://localhost:5000/api/study-plans/latest/${userId}`
+);
 
-          );
+setPlan(newRes.data);
 
-          setPlan(newRes.data);
+}
 
-        }
+const progressRes=await getProgress(userId);
 
-      })
+setProgress(progressRes.data);
 
-      .catch(err => console.error(err));
+}
 
+catch(err){
 
+console.error(err);
 
-    getProgress(userId)
+}
 
-      .then(res => setProgress(res.data))
+};
 
-      .catch(err => console.error(err));
+const riskClass=(risk)=>{
 
+if(risk==="HIGH") return "risk-high";
 
+if(risk==="MEDIUM") return "risk-medium";
 
-  }, []);
+return "risk-low";
 
+};
 
+const generatePlan=async()=>{
 
+if(loading)return;
 
-  const riskClass = (risk) => {
+try{
 
-    if (risk === "HIGH") return "risk-high";
+setLoading(true);
 
-    if (risk === "MEDIUM") return "risk-medium";
+await axios.post(
 
-    return "risk-low";
+`http://localhost:5000/api/study-plans/generate-plan/${userId}`
 
-  };
+);
 
+const res=await axios.get(
 
+`http://localhost:5000/api/study-plans/latest/${userId}`
 
-  const generatePlan = async () => {
+);
 
-    if (loading) return;
+console.log("NEW PLAN");
 
-    try {
+console.log(res.data);
 
-      setLoading(true);
+setPlan(res.data);
 
-      await axios.post(
+alert("New Plan Generated");
 
-        `http://localhost:5000/api/study-plans/generate-plan/${userId}`
+}
 
-      );
+catch(err){
 
+console.error(err);
 
-      const res = await axios.get(
+alert("Failed to generate plan");
 
-        `http://localhost:5000/api/study-plans/latest/${userId}`
+}
 
-      );
+finally{
 
+setLoading(false);
 
-      setPlan(res.data);
+}
 
-      alert("New Plan Generated");
+};
 
-    }
+const replan=async()=>{
 
-    catch (err) {
+if(loading)return;
 
-      console.error(err);
+try{
 
-    }
+setLoading(true);
 
-    finally {
+await axios.post(
 
-      setLoading(false);
+`http://localhost:5000/api/study-plans/generate-plan/${userId}`
 
-    }
+);
 
-  };
+const res=await axios.get(
 
+`http://localhost:5000/api/study-plans/latest/${userId}`
 
+);
 
-  const replan = async () => {
+console.log("REPLANNED");
 
-    try {
+console.log(res.data);
 
-      setLoading(true);
+setPlan(res.data);
 
-      await axios.post(
+alert("Plan Replanned");
 
-        `http://localhost:5000/api/study-plans/generate-plan/${userId}`
+}
 
-      );
+catch(err){
 
+console.error(err);
 
-      const res = await axios.get(
+alert("Failed to replan");
 
-        `http://localhost:5000/api/study-plans/latest/${userId}`
+}
 
-      );
+finally{
 
+setLoading(false);
 
-      setPlan(res.data);
+}
 
-      alert("Replanned Successfully");
+};
 
-    }
+return(
 
-    catch (err) {
+<div className="dashboard">
 
-      console.error(err);
+{
 
-    }
+loading&&(
 
-    finally {
+<div className="overlay">
 
-      setLoading(false);
+Generating new plan...
 
-    }
+</div>
 
-  };
+)
 
+}
 
+<Hero
 
+loading={loading}
 
-  return (
+generatePlan={generatePlan}
 
-    <div className="dashboard">
+replan={replan}
 
-      {loading && (
+progress={progress}
 
-        <div className="overlay">
+/>
 
-          Generating new plan...
+<div
 
-        </div>
+style={{
 
-      )}
+display:"grid",
 
+gridTemplateColumns:"1fr 2fr",
 
+gap:"30px",
 
-      <div className="header">
+marginTop:"30px",
 
-        Vidyapath Dashboard
+width:"100%"
 
-      </div>
+}}
 
+>
 
+<LatestPlanCard
 
-      <div className="container">
+plan={plan}
 
+riskClass={riskClass}
 
+/>
 
-        <div className="actions">
+<TaskList
 
-          <button
+plan={plan}
 
-            onClick={generatePlan}
+/>
 
-            disabled={loading}
+</div>
 
-          >
+</div>
 
-            {
-
-              loading
-
-                ? "Generating..."
-
-                : "Generate Plan"
-
-            }
-
-          </button>
-
-
-
-          <button
-
-            onClick={replan}
-
-            disabled={loading}
-
-            className="replan-btn"
-
-          >
-
-            Replan
-
-          </button>
-
-        </div>
-
-
-
-
-        {
-
-          plan && (
-
-            <div className="card">
-
-              <h2>
-
-                Latest Plan
-
-              </h2>
-
-
-              <p>
-
-                <b>Date:</b>
-
-                {" "}
-
-                {plan.date}
-
-              </p>
-
-
-
-              <p>
-
-                <b>Confidence:</b>
-
-                {" "}
-
-                {plan.confidence}
-
-              </p>
-
-
-
-              <p>
-
-                <b>Risk:</b>
-
-                {" "}
-
-                <span className={riskClass(plan.risk)}>
-
-                  {plan.risk}
-
-                </span>
-
-              </p>
-
-            </div>
-
-          )
-
-        }
-
-
-
-
-        {
-
-          progress && (
-
-            <div className="grid">
-
-              <StatCard
-
-                title="Completed"
-
-                value={progress.completed}
-
-              />
-
-
-              <StatCard
-
-                title="Pending"
-
-                value={progress.pending}
-
-              />
-
-
-              <StatCard
-
-                title="Missed"
-
-                value={progress.missed}
-
-              />
-
-
-              <StatCard
-
-                title="Confidence"
-
-                value={progress.avgConfidence}
-
-              />
-
-            </div>
-
-          )
-
-        }
-
-
-
-
-        {
-
-          plan && (
-
-            <div className="card task-list">
-
-              <h2>
-
-                Today's Tasks
-
-              </h2>
-
-
-
-              {
-
-                plan.tasks.map((t, i) => (
-
-                  <div
-
-                    key={i}
-
-                    className="task-item"
-
-                  >
-
-                    <input
-
-                      type="checkbox"
-
-                      onChange={async (e) => {
-
-                        if (e.target.checked) {
-
-                          try {
-
-                            await axios.post(
-
-                              "http://localhost:5000/api/tasks/mark-complete",
-
-                              {
-
-                                taskId:
-
-                                  t.taskId?._id
-
-                              }
-
-                            );
-
-                          }
-
-                          catch (err) {
-
-                            console.error(err);
-
-                          }
-
-                        }
-
-                      }}
-
-                    />
-
-
-
-                    <span>
-
-                      {
-
-                        t.taskId?.topic
-
-                        ||
-
-                        "Task"
-
-                      }
-
-                    </span>
-
-
-
-                    <span>
-
-                      {
-
-                        t.allocatedHours
-
-                      }
-
-                      {" "}hrs
-
-                    </span>
-
-                  </div>
-
-                ))
-
-              }
-
-            </div>
-
-          )
-
-        }
-
-
-
-      </div>
-
-    </div>
-
-  );
+);
 
 }
 

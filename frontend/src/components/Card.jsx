@@ -1,52 +1,33 @@
-function Card({ children }) {
+function Card({children}){
 
-  return (
+return(
 
-    <div
+<div
+style={{
+background:"rgba(255,255,255,.03)",
+backdropFilter:"blur(30px)",
+border:"none",
+borderRadius:"32px",
+padding:"32px",
+marginBottom:"28px",
+boxShadow:"0 30px 80px rgba(0,0,0,.28)",
+transition:"all .25s ease"
+}}
+onMouseEnter={(e)=>{
+e.currentTarget.style.transform="translateY(-4px)";
+e.currentTarget.style.boxShadow="0 40px 100px rgba(0,0,0,.35)";
+}}
+onMouseLeave={(e)=>{
+e.currentTarget.style.transform="translateY(0)";
+e.currentTarget.style.boxShadow="0 30px 80px rgba(0,0,0,.28)";
+}}
+>
 
-      style={{
+{children}
 
-        background:
+</div>
 
-        "rgba(255,255,255,.05)",
-
-        backdropFilter:
-
-        "blur(18px)",
-
-        border:
-
-        "1px solid rgba(255,255,255,.08)",
-
-        borderRadius:
-
-        "24px",
-
-        padding:
-
-        "28px",
-
-        marginBottom:
-
-        "24px",
-
-        boxShadow:
-
-        "0 20px 50px rgba(0,0,0,.25)",
-
-        transition:
-
-        "all .25s ease"
-
-      }}
-
-    >
-
-      {children}
-
-    </div>
-
-  );
+);
 
 }
 
